@@ -65,25 +65,30 @@ def _has_nvidia_gpu():
             or os.path.exists('/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0'))
 
 
-def spawn_books(context):
+def spawn_books(context, gazebo_client):
     displaced = LaunchConfiguration('displaced_book').perform(context)
     bookstore_dir = get_package_share_directory('plan_bookstore')
     with open(join(bookstore_dir, 'config', 'params.yaml')) as f:
         mx, my, _ = yaml.safe_load(f)['move']['ros__parameters']['waypoint_coords']['middle_path']
     floor_pose = (mx, my, FLOOR_BOOK_Z, 0.0, 0.0, 0.0)
 
-    actions = []
+    books = []
     for book_name, (model_dir, *shelf_pose) in BOOK_SPECS.items():
         x, y, z, roll, pitch, yaw = floor_pose if book_name == displaced else shelf_pose
         sdf = join(bookstore_dir, 'models', model_dir, 'model.sdf')
-        actions.append(Node(
+        books.append(Node(
             package='ros_gz_sim', executable='create', name=f'spawn_{book_name}',
             arguments=['-name', book_name, '-file', sdf,
                        '-x', str(x), '-y', str(y), '-z', str(z),
                        '-R', str(roll), '-P', str(pitch), '-Y', str(yaw)],
             output='screen',
         ))
-    return actions
+    # One by one, and the Gazebo window last: it misses the models added while it is loading
+    chain = [
+        RegisterEventHandler(OnProcessExit(target_action=done, on_exit=[following]))
+        for done, following in zip(books, [*books[1:], gazebo_client])
+    ]
+    return [*chain, books[0]]
 
 
 def generate_launch_description():
@@ -367,7 +372,6 @@ def generate_launch_description():
     ld.add_action(declare_fake_check)
 
     ld.add_action(gazebo_server)
-    ld.add_action(gazebo_client)
     ld.add_action(kobuki_description_launch)
     ld.add_action(spawn_kobuki)
 
@@ -387,7 +391,7 @@ def generate_launch_description():
 
     ld.add_action(RegisterEventHandler(OnProcessExit(
         target_action=spawn_kobuki,
-        on_exit=[OpaqueFunction(function=spawn_books)],
+        on_exit=[OpaqueFunction(function=spawn_books, args=[gazebo_client])],
     )))
 
     return ld
