@@ -183,6 +183,7 @@ def generate_launch_description():
             'camera': 'true',
             'lidar': 'true',
             'use_sim_time': 'true',
+            'description_file': join(bookstore_dir, 'urdf', 'kobuki.urdf.xacro'),
         }.items(),
     )
 

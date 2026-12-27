@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- The Kobuki of kobuki_ros with casters that slide.
+     The originals are fixed and grip the floor: until the robot moves forward for the first time,
+     turning on the spot only spins the wheels, and the odometry says it has turned. -->
+<robot name="kobuki" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="$(find kobuki_description)/urdf/kobuki.urdf.xacro"/>
+
+  <gazebo reference="caster_front_link">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+  <gazebo reference="caster_back_link">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+</robot>
