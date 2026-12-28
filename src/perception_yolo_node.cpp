@@ -93,7 +93,7 @@ public:
       std::bind(&PerceptionYoloNode::on_image, this, std::placeholders::_1));
 
     detection_sub_ = create_subscription<yolo_msgs::msg::DetectionArray>(
-      declare_parameter<std::string>("detections_topic", "/yolo/detections"), 10,
+      declare_parameter<std::string>("detections_topic", "/yolo/cam0/detections"), 10,
       std::bind(&PerceptionYoloNode::on_detections, this, std::placeholders::_1));
 
     depth_sub_ = create_subscription<sensor_msgs::msg::Image>(

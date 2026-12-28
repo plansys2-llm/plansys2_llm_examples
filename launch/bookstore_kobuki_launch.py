@@ -58,11 +58,29 @@ BOOK_SPECS = {
     'blue_book':   ('colored_book_blue',   -2.1531, -1.5000, 0.1633, -0.4021, 0.0898, 1.8254),
 }
 FLOOR_BOOK_Z = 0.10
+YOLO_MODEL = '~/TFG/yolov8m.onnx'
 
 
 def _has_nvidia_gpu():
     return (os.path.exists('/proc/driver/nvidia/version')
             or os.path.exists('/usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0'))
+
+
+def start_yolo(context, bookstore_dir):
+    model = os.path.expanduser(LaunchConfiguration('yolo_model').perform(context))
+    if not os.path.isfile(model):
+        raise RuntimeError(
+            f'YOLO model not found: {model}. Export it as the installation guide says, '
+            'or give another one with yolo_model:=/path/to/model.onnx')
+    return [IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(join(
+            get_package_share_directory('yolo_bringup'), 'launch', 'yolo.launch.py')),
+        launch_arguments={
+            'params_file': join(bookstore_dir, 'config', 'yolo.yaml'),
+            'namespace': 'yolo',
+            'model_path': model,
+        }.items(),
+    )]
 
 
 def spawn_books(context, gazebo_client):
@@ -103,9 +121,8 @@ def generate_launch_description():
         easynav_available = False
 
     yolo_available = True
-    yolo_bringup_dir = None
     try:
-        yolo_bringup_dir = get_package_share_directory('yolo_bringup')
+        get_package_share_directory('yolo_bringup')
     except PackageNotFoundError:
         yolo_available = False
 
@@ -131,6 +148,10 @@ def generate_launch_description():
     declare_perception_mode = DeclareLaunchArgument(
         'perception_mode', default_value='sim',
         description='Perception backend: "sim" (scripted events) or "real" (YOLO+HSV)')
+
+    declare_yolo_model = DeclareLaunchArgument(
+        'yolo_model', default_value=YOLO_MODEL,
+        description='YOLO model in ONNX format, for perception_mode:=real')
 
     declare_fake_navigation = DeclareLaunchArgument(
         'fake_navigation',
@@ -258,28 +279,12 @@ def generate_launch_description():
             LaunchConfiguration('perception_mode'), 'real')),
     )
 
-    yolo_v8 = None
-    if yolo_available:
-        yolo_v8 = GroupAction(
-            actions=[
-                IncludeLaunchDescription(
-                    PythonLaunchDescriptionSource(join(
-                        yolo_bringup_dir,
-                        'launch', 'yolov8.launch.py')),
-                    launch_arguments={
-                        'model': 'yolov8m.pt',
-                        'input_image_topic': '/rgbd_camera/image',
-                        'threshold': '0.25',
-                        'device': 'cuda:0',
-                        'namespace': 'yolo',
-                        'use_sim_time': 'true',
-                    }.items(),
-                ),
-            ],
-            condition=IfCondition(EqualsSubstitution(
-                LaunchConfiguration('perception_mode'), 'real')),
-            scoped=True,
-        )
+    yolo = GroupAction(
+        actions=[OpaqueFunction(function=start_yolo, args=[bookstore_dir])],
+        condition=IfCondition(EqualsSubstitution(
+            LaunchConfiguration('perception_mode'), 'real')),
+        scoped=True,
+    )
 
     # -- 7. BT Action Nodes ---------------------------------------------------
     move_node = Node(
@@ -373,6 +378,7 @@ def generate_launch_description():
     ld.add_action(declare_gui)
     ld.add_action(declare_rviz)
     ld.add_action(declare_perception_mode)
+    ld.add_action(declare_yolo_model)
     ld.add_action(declare_fake_navigation)
     ld.add_action(declare_fake_check)
 
@@ -386,7 +392,7 @@ def generate_launch_description():
     ld.add_action(perception_sim)
     if yolo_available:
         ld.add_action(perception_yolo)
-        ld.add_action(yolo_v8)
+        ld.add_action(yolo)
 
     ld.add_action(move_node)
     ld.add_action(pick_book_node)

@@ -22,7 +22,7 @@ monitor:
       plugin: "plansys2/LLAMAMonitor"
       llm_debug: false
       pre_launch: true
-      model_yaml: "~/TFG/src/llm/llama_ros/llama_bringup/models/Qwen2.5-3B.yaml"
+      model_yaml: "~/TFG/src/planning/plansys2_llm_examples/params/Qwen2.5-3B.yaml"
 monitor_client:
   ros__parameters:
     propose_timeout: 240.0

@@ -14,6 +14,9 @@ Part of the [`plansys2-llm`](https://github.com/plansys2-llm) project.
   - A perception node (`perception_yolo_node`) that wraps `yolo_ros`, configured to detect the colored book objects.
     Besides the events of the demo (`/perception_events`), it publishes in `/perception_books`
     (`yolo_msgs/DetectionArray`) the color, position and size of every book, measured with the depth image.
+    `yolo_ros` is configured in `config/yolo.yaml` and runs the ONNX model of the launch argument `yolo_model`
+    (`~/TFG/yolov8m.onnx`; the installation guide says how to export it).
+  - The settings of the language model (`params/Qwen2.5-3B.yaml`).
   - The simulated Kobuki (`urdf/kobuki.urdf.xacro`): the one of `kobuki_ros`, with casters that slide and a 360° laser.
 
 ## Installation and usage

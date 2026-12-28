@@ -1,0 +1,21 @@
+# yolo_ros pipeline of the demo: detection, and an image with the boxes for RViz.
+# The launch file adds the model (detection.model.path), its argument yolo_model.
+# The key is the full name of the node: change it with the namespace of the launch file.
+/yolo/yolo_node:
+  ros__parameters:
+    use_sim_time: true
+    plugins: ["detection", "debug"]
+    cameras: ["cam0"]
+    cam0:
+      rgb:
+        topic: /rgbd_camera/image
+        reliability: 1  # reliable
+    detection:
+      plugin: yolo_ros/DetectionPlugin
+      cameras: ["cam0"]
+      inference:
+        threshold: 0.25
+      provider: auto  # the graphics card if yolo_ros was built with it, else the processor
+    debug:
+      plugin: yolo_ros/DebugPlugin
+      cameras: ["cam0"]

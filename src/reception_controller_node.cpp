@@ -53,10 +53,11 @@ public:
 
   bool init()
   {
-    domain_expert_ = std::make_shared<plansys2::DomainExpertClient>();
-    planner_client_ = std::make_shared<plansys2::PlannerClient>();
-    problem_expert_ = std::make_shared<plansys2::ProblemExpertClient>();
-    executor_client_ = std::make_shared<plansys2::ExecutorClient>();
+    const auto node = shared_from_this();
+    domain_expert_ = std::make_shared<plansys2::DomainExpertClient>(node);
+    planner_client_ = std::make_shared<plansys2::PlannerClient>(node);
+    problem_expert_ = std::make_shared<plansys2::ProblemExpertClient>(node);
+    executor_client_ = std::make_shared<plansys2::ExecutorClient>(node);
     if (!has_parameter("propose_timeout")) {
       declare_parameter<double>("propose_timeout", 150.0);
     }
