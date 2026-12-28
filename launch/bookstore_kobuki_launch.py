@@ -181,7 +181,7 @@ def generate_launch_description():
         launch_arguments={
             'gazebo': 'true',
             'camera': 'true',
-            'lidar': 'true',
+            'lidar': 'false',       # the one of our description sees all around
             'use_sim_time': 'true',
             'description_file': join(bookstore_dir, 'urdf', 'kobuki.urdf.xacro'),
         }.items(),

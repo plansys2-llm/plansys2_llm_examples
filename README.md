@@ -12,6 +12,7 @@ Part of the [`plansys2-llm`](https://github.com/plansys2-llm) project.
   - The main launch file `bookstore_kobuki_launch.py`.
   - Maps (`bookstore_map.{yaml,pgm}`) and the four colored book models (`colored_book_{red,green,blue,yellow}`).
   - A perception node (`perception_yolo_node`) that wraps `yolo_ros`, configured to detect the colored book objects.
+  - The simulated Kobuki (`urdf/kobuki.urdf.xacro`): the one of `kobuki_ros`, with casters that slide and a 360° laser.
 
 ## Installation and usage
 

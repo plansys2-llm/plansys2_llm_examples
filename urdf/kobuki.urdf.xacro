@@ -1,7 +1,10 @@
 <?xml version="1.0"?>
-<!-- The Kobuki of kobuki_ros with casters that slide.
-     The originals are fixed and grip the floor: until the robot moves forward for the first time,
-     turning on the spot only spins the wheels, and the odometry says it has turned. -->
+<!-- The Kobuki of kobuki_ros with two changes.
+     Casters that slide: the originals are fixed and grip the floor. Until the robot moves forward
+     for the first time, turning on the spot only spins the wheels, and the odometry says it has
+     turned.
+     A laser that sees all around: the original only covers 180 degrees. Launch it with
+     lidar:=false, because with lidar:=true the robot has the original one. -->
 <robot name="kobuki" xmlns:xacro="http://ros.org/wiki/xacro">
   <xacro:include filename="$(find kobuki_description)/urdf/kobuki.urdf.xacro"/>
 
@@ -13,4 +16,38 @@
     <mu1>0.0</mu1>
     <mu2>0.0</mu2>
   </gazebo>
+
+  <xacro:unless value="$(arg lidar)">
+    <xacro:include filename="$(find kobuki_description)/urdf/sensors/lidar.urdf.xacro"/>
+    <xacro:sensor_lidar namespace="$(arg namespace)"/>
+    <gazebo reference="$(arg namespace)laser_link">
+      <sensor name="$(arg namespace)kobuki_lidar" type="gpu_lidar">
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <update_rate>5</update_rate>
+        <topic>$(arg namespace)scan_raw</topic>
+        <gz_frame_id>$(arg namespace)laser_link</gz_frame_id>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1.0</resolution>
+              <min_angle>-3.1416</min_angle>
+              <max_angle>3.1416</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>0.17</min>
+            <max>3.5</max>
+            <resolution>0.015</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.01</stddev>
+          </noise>
+        </lidar>
+      </sensor>
+    </gazebo>
+  </xacro:unless>
 </robot>
