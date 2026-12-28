@@ -46,7 +46,7 @@ from launch.actions import (
 from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import EqualsSubstitution, LaunchConfiguration
+from launch.substitutions import EqualsSubstitution, LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 
@@ -160,8 +160,10 @@ def generate_launch_description():
 
     declare_fake_check = DeclareLaunchArgument(
         'fake_check',
-        default_value='false' if yolo_available else 'true',
-        description='Skip /perception_events, fake CheckBookPresent against displaced_book')
+        default_value=PythonExpression([
+            "'false' if '", LaunchConfiguration('perception_mode'), "' == 'real' else 'true'"]),
+        description='Skip /perception_events, fake CheckBookPresent against displaced_book. '
+                    'By default with "sim", whose events do not say which books are in place')
 
     # -- Environment -----------------------------------------------------------
     model_path = os.pathsep.join([
