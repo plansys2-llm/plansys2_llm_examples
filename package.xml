@@ -13,6 +13,7 @@
   <depend>rclcpp_action</depend>
   <depend>geometry_msgs</depend>
   <depend>tf2_geometry_msgs</depend>
+  <depend>tf2_ros</depend>
   <depend>tf2</depend>
   <!-- easynav_interfaces is optional at compile time (fake_navigation mode falls
        back without it), but listed here so colcon orders the build correctly. -->

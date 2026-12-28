@@ -248,6 +248,10 @@ def generate_launch_description():
         parameters=[{
             'displaced_book': displaced_book,
             'displaced_location': 'middle_path',
+            # /perception_books: position of the books in the map. The images of the simulator
+            # say camera_link, but they are taken in the optical frame.
+            'target_frame': 'map',
+            'camera_frame': 'camera_rgb_optical_frame',
             'use_sim_time': True,
         }],
         condition=IfCondition(EqualsSubstitution(

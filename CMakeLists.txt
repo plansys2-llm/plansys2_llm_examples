@@ -40,6 +40,7 @@ find_package(lifecycle_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(yolo_msgs QUIET)
 find_package(cv_bridge QUIET)
@@ -148,6 +149,10 @@ target_link_libraries(perception_sim_node
 
 if(yolo_msgs_FOUND AND cv_bridge_FOUND AND OpenCV_FOUND)
   add_executable(perception_yolo_node src/perception_yolo_node.cpp)
+  target_include_directories(perception_yolo_node PRIVATE
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+    "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>"
+  )
   target_link_libraries(perception_yolo_node
     PRIVATE
     rclcpp::rclcpp
@@ -157,6 +162,8 @@ if(yolo_msgs_FOUND AND cv_bridge_FOUND AND OpenCV_FOUND)
     cv_bridge::cv_bridge
     ${OpenCV_LIBS}
     nlohmann_json::nlohmann_json
+    ${tf2_geometry_msgs_TARGETS}
+    tf2_ros::tf2_ros
   )
 endif()
 
@@ -189,6 +196,11 @@ if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
   find_package(ament_cmake_gtest REQUIRED)
+  if(OpenCV_FOUND)
+    ament_add_gtest(test_book_vision test/test_book_vision.cpp)
+    target_include_directories(test_book_vision PRIVATE include)
+    target_link_libraries(test_book_vision ${OpenCV_LIBS})
+  endif()
 endif()
 
 ament_export_include_directories(include/${PROJECT_NAME})
